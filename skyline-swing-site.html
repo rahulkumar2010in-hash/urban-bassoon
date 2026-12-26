@@ -1,0 +1,740 @@
+<title>Skyline Swing</title>
+<meta name="claude:search" content="An anime-style original web-swinging arcade game over a sunset city. Hero Kai, in a charcoal and gold suit, hooks glowing anchors, releases to fly, collects orbs, and dodges drones. Includes a studio intro, synthesized sound effects, speed lines, letterbox cinematics, and combo hits.">
+<style>
+:root {
+  --sky-top: #2a1b4d;
+  --sky-mid: #ff7a59;
+  --sky-bottom: #ffd27a;
+  --far: #5b3a7a;
+  --near: #2a1a40;
+  --ink: #120a1c;
+  --accent: #ffd166;
+  --hero-suit: #262c48;
+  --hero-trim: #ffd166;
+  --scarf: #ff5d73;
+  --text: #fff7ea;
+  color-scheme: dark;
+}
+html, body { height: 100%; margin: 0; overflow: hidden; background: #120a1c; color: var(--text); font-family: "Inter", system-ui, sans-serif; }
+canvas { display: block; width: 100vw; height: 100vh; touch-action: none; user-select: none; -webkit-user-select: none; }
+#ui { position: fixed; inset: 0; pointer-events: none; }
+.title-card { font-family: "Impact", "Arial Black", system-ui, sans-serif; letter-spacing: .03em; text-shadow: 3px 3px 0 var(--ink), 0 0 24px rgba(255,209,102,.6); }
+.is-hidden { display: none !important; }
+#site { position: fixed; inset: 0; z-index: 5; overflow-y: auto; -webkit-overflow-scrolling: touch;
+  background: linear-gradient(180deg, rgba(18,10,28,.78) 0%, rgba(42,27,77,.88) 45%, rgba(18,10,28,.97) 100%); }
+.nav { display: flex; justify-content: space-between; align-items: center; max-width: 980px; margin: 0 auto; padding: calc(env(safe-area-inset-top,0px) + 16px) 20px 16px; }
+.brand { font-family: Impact, "Arial Black", system-ui, sans-serif; letter-spacing: .06em; color: var(--accent); font-size: 20px; }
+.btn { font: 700 15px/1 "Inter", system-ui, sans-serif; background: var(--accent); color: var(--ink); border: 0; border-radius: 8px; padding: 12px 20px; cursor: pointer; box-shadow: 0 4px 0 #b07d1f; }
+.btn:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+.btn.big { font-size: 18px; padding: 16px 28px; }
+.hero { max-width: 980px; margin: 0 auto; padding: 56px 20px 40px; }
+.eyebrow { font-size: 13px; letter-spacing: .14em; text-transform: uppercase; opacity: .75; }
+.hero h1 { font-size: clamp(56px, 13vw, 128px); line-height: .95; margin: 14px 0 18px; color: var(--accent); font-weight: 400; }
+.hero p { font-size: clamp(16px, 2vw, 20px); max-width: 560px; line-height: 1.55; opacity: .92; margin: 0; }
+.cta { display: flex; gap: 16px; align-items: center; flex-wrap: wrap; margin-top: 28px; }
+.hint { font-size: 13px; opacity: .7; }
+.block { max-width: 980px; margin: 0 auto; padding: 36px 20px; }
+.block h2 { font-family: Impact, "Arial Black", system-ui, sans-serif; font-weight: 400; font-size: clamp(28px, 4vw, 40px); color: var(--accent); margin: 0 0 20px; letter-spacing: .03em; }
+.grid { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); }
+.card { background: rgba(255,247,234,0.06); border: 1px solid rgba(255,247,234,0.14); border-radius: 12px; padding: 20px; min-width: 0; }
+.card b { display: block; color: var(--accent); font-size: 17px; margin-bottom: 8px; }
+.card p { margin: 0; line-height: 1.5; opacity: .9; font-size: 15px; }
+.about p { max-width: 640px; line-height: 1.65; opacity: .9; }
+footer { text-align: center; font-size: 13px; opacity: .6; padding: 32px 20px calc(env(safe-area-inset-bottom,0px) + 32px); }
+#home { position: fixed; left: 16px; bottom: calc(env(safe-area-inset-bottom,0px) + 16px); z-index: 6; pointer-events: auto; background: rgba(18,10,28,.7); color: var(--text); border: 1px solid rgba(255,247,234,.3); border-radius: 8px; padding: 10px 14px; font: 600 14px "Inter", system-ui, sans-serif; cursor: pointer; }
+</style>
+
+<div id="site">
+  <nav class="nav">
+    <div class="brand">SKYLINE SWING</div>
+    <button class="btn" data-play>Play now</button>
+  </nav>
+  <header class="hero">
+    <div class="eyebrow">Episode 01 &middot; An original anime arcade adventure</div>
+    <h1 class="title-card">SKYLINE<br>SWING</h1>
+    <p>Kai hooks onto glowing anchors above a sunset city. Swing, chain combos, and slip past the patrol drones.</p>
+    <div class="cta">
+      <button class="btn big" data-play>Play in browser</button>
+      <span class="hint">Works on phone and desktop</span>
+    </div>
+  </header>
+  <section class="block">
+    <h2>How to play</h2>
+    <div class="grid">
+      <div class="card"><b>1 &middot; Hook</b><p>Hold the mouse, touch the screen, or hold Space to attach to the nearest anchor.</p></div>
+      <div class="card"><b>2 &middot; Swing</b><p>Let gravity build speed as you arc across the skyline.</p></div>
+      <div class="card"><b>3 &middot; Let go</b><p>Release at the top of the arc to fly toward the next anchor.</p></div>
+    </div>
+  </section>
+  <section class="block">
+    <h2>Features</h2>
+    <div class="grid">
+      <div class="card"><b>Combo chains</b><p>Collect orbs in a row to multiply your points.</p></div>
+      <div class="card"><b>Close calls</b><p>Pass a patrol drone closely for bonus callouts.</p></div>
+      <div class="card"><b>Anime look</b><p>Speed lines, letterbox cinematics, and cel-shaded characters.</p></div>
+      <div class="card"><b>Sound effects</b><p>Synthesized swings, impacts, and chimes, with no recordings needed.</p></div>
+    </div>
+  </section>
+  <section class="block about">
+    <h2>About the episode</h2>
+    <p>Skyline Swing is an original game by Hollow Lantern Studio. Kai, the city, and the emblem are all invented for this game. Your best score is saved in your browser.</p>
+  </section>
+  <footer>&copy; Hollow Lantern Studio &middot; Skyline Swing is an original game.</footer>
+</div>
+<canvas id="c"></canvas>
+<div id="ui"></div>
+<button id="home" class="is-hidden">&larr; Back to site</button>
+
+<script>
+const cv = document.getElementById('c');
+const ctx = cv.getContext('2d');
+let W, H, DPR;
+function resize() {
+  DPR = Math.min(2, window.devicePixelRatio || 1);
+  W = window.innerWidth; H = window.innerHeight;
+  cv.width = W * DPR; cv.height = H * DPR;
+  ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+}
+window.addEventListener('resize', resize);
+resize();
+
+const GRAVITY = 900;
+const R = 12;
+const groundY = () => H * 0.88;
+const rnd = () => Math.random();
+const hash = i => Math.abs(Math.sin(i * 127.1 + 311.7) * 43758.5453) % 1;
+const cssVar = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+
+/* ---------- Sound: all effects synthesized live with Web Audio (original, no samples) ---------- */
+let AC = null, master = null, noiseBuf = null;
+function audioInit() {
+  if (AC) return;
+  try {
+    AC = new (window.AudioContext || window.webkitAudioContext)();
+    master = AC.createGain();
+    master.gain.value = 0.5;
+    master.connect(AC.destination);
+    const len = AC.sampleRate;
+    noiseBuf = AC.createBuffer(1, len, AC.sampleRate);
+    const d = noiseBuf.getChannelData(0);
+    for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
+  } catch (e) { AC = null; }
+}
+function tone(freq, dur, type, vol, slideTo) {
+  if (!AC) return;
+  const o = AC.createOscillator(), g = AC.createGain();
+  const now = AC.currentTime;
+  o.type = type;
+  o.frequency.setValueAtTime(freq, now);
+  if (slideTo) o.frequency.exponentialRampToValueAtTime(slideTo, now + dur);
+  g.gain.setValueAtTime(vol, now);
+  g.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+  o.connect(g); g.connect(master);
+  o.start(now); o.stop(now + dur);
+}
+function whoosh(dur, vol, fromHz, toHz) {
+  if (!AC) return;
+  const now = AC.currentTime;
+  const s = AC.createBufferSource();
+  s.buffer = noiseBuf;
+  const f = AC.createBiquadFilter();
+  f.type = 'bandpass'; f.Q.value = 1.2;
+  f.frequency.setValueAtTime(fromHz, now);
+  f.frequency.exponentialRampToValueAtTime(toHz, now + dur);
+  const g = AC.createGain();
+  g.gain.setValueAtTime(0.0001, now);
+  g.gain.exponentialRampToValueAtTime(vol, now + 0.02);
+  g.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+  s.connect(f); f.connect(g); g.connect(master);
+  s.start(now); s.stop(now + dur);
+}
+const SFX = {
+  click:   () => tone(660, 0.08, 'square', 0.12),
+  attach:  () => whoosh(0.35, 0.35, 400, 2400),
+  release: () => whoosh(0.5, 0.25, 2400, 500),
+  orb:     () => tone(880, 0.18, 'triangle', 0.35, 1320),
+  combo:   n => tone(520 + n * 80, 0.22, 'square', 0.16, 880 + n * 120),
+  hit:     () => { tone(120, 0.3, 'sine', 0.8, 40); whoosh(0.25, 0.4, 800, 200); },
+  close:   () => whoosh(0.3, 0.3, 1200, 3000),
+  fanfare: () => [523, 659, 784, 1046].forEach((f, i) => setTimeout(() => tone(f, 0.3, 'triangle', 0.25), i * 120))
+};
+
+/* ---------- Game state ---------- */
+let best = 0;
+try { best = +localStorage.getItem('skyline-swing-best') || 0; } catch (e) {}
+
+let state = 'menu';
+let introClock = 0, introFanfare = false;
+let P, anchors, orbs, drones, nextGen, lives, orbCount, camX, t, attached, ropeL, invuln, shake, trail, msg, msgT, combo, comboT, flash, speedLines, introT, letterbox;
+
+function reset() {
+  P = { x: 200, y: H * 0.35, vx: 300, vy: 0 };
+  anchors = [{ x: 330, y: H * 0.3 }];
+  orbs = []; drones = [];
+  nextGen = 330;
+  lives = 3; orbCount = 0; t = 0;
+  attached = null; ropeL = 0; invuln = 0; shake = 0;
+  trail = []; msg = ''; msgT = 0;
+  combo = 0; comboT = 0; flash = 0; speedLines = []; introT = 1.4;
+  letterbox = 0;
+  camX = 0;
+  generate(P.x + W * 2.5);
+}
+
+function generate(untilX) {
+  while (nextGen < untilX) {
+    nextGen += 170 + rnd() * 150;
+    const ay = H * (0.2 + rnd() * 0.36);
+    anchors.push({ x: nextGen, y: ay });
+    if (rnd() < 0.7) orbs.push({ x: nextGen - 70 + rnd() * 40, y: ay + 80 + rnd() * 60, got: false });
+    const difficulty = Math.min(0.35, P.x / 25000);
+    if (rnd() < 0.35 + difficulty) {
+      drones.push({ x: nextGen + 140 + rnd() * 80, baseY: H * (0.15 + rnd() * 0.5), amp: 20 + rnd() * 40, ph: rnd() * 6.28 });
+    }
+  }
+}
+
+function say(text, big) { msg = text; msgT = big ? 1.2 : 0.9; }
+
+function hit(reason) {
+  if (invuln > 0 || state !== 'play') return;
+  lives--;
+  shake = 0.45;
+  flash = 0.5;
+  combo = 0;
+  letterbox = 1;
+  attached = null;
+  SFX.hit();
+  if (lives <= 0) {
+    state = 'over';
+    const s = score();
+    if (s > best) {
+      best = s;
+      try { localStorage.setItem('skyline-swing-best', String(best)); } catch (e) {}
+    }
+    return;
+  }
+  say(reason === 'ground' ? 'DOWN!' : 'HIT!', true);
+  P.y = H * 0.3;
+  P.vy = 0;
+  P.vx = 300;
+  invuln = 1.5;
+}
+
+function score() { return Math.floor(P.x / 12) + orbCount * 10; }
+
+function pointerDown() {
+  audioInit();
+  if (AC && AC.state === 'suspended') AC.resume();
+  if (state === 'intro') {
+    state = 'menu';
+    if (!introFanfare) { introFanfare = true; SFX.fanfare(); }
+    return;
+  }
+  if (state === 'menu') { SFX.click(); reset(); state = 'play'; return; }
+  if (state === 'over') { SFX.click(); reset(); state = 'play'; return; }
+  let target = null, bd = 420;
+  for (const a of anchors) {
+    if (a.x < P.x - 40) continue;
+    const d = Math.hypot(a.x - P.x, a.y - P.y);
+    if (d < bd) { bd = d; target = a; }
+  }
+  if (target) {
+    attached = target;
+    ropeL = Math.hypot(target.x - P.x, target.y - P.y);
+    SFX.attach();
+    say('SWING!', false);
+  } else {
+    say('No anchor in reach', false);
+  }
+}
+function pointerUp() {
+  if (attached) SFX.release();
+  attached = null;
+}
+
+window.addEventListener('pointerdown', e => {
+  if (e.target.closest && e.target.closest('#site, #home')) return;
+  e.preventDefault();
+  pointerDown();
+});
+window.addEventListener('pointerup', pointerUp);
+window.addEventListener('pointercancel', pointerUp);
+window.addEventListener('keydown', e => {
+  if (siteVisible()) return;
+  if (e.code === 'Space') { e.preventDefault(); if (!e.repeat) pointerDown(); }
+});
+window.addEventListener('keyup', e => { if (e.code === 'Space') pointerUp(); });
+
+/* ---------- Website wrapper: landing page + game overlay ---------- */
+const siteEl = document.getElementById('site');
+const homeBtn = document.getElementById('home');
+function siteVisible() { return !siteEl.classList.contains('is-hidden'); }
+function startFromSite() {
+  audioInit();
+  if (AC && AC.state === 'suspended') AC.resume();
+  siteEl.classList.add('is-hidden');
+  homeBtn.classList.remove('is-hidden');
+  SFX.click();
+  reset();
+  state = 'play';
+}
+function showSite() {
+  siteEl.classList.remove('is-hidden');
+  homeBtn.classList.add('is-hidden');
+  siteEl.scrollTop = 0;
+  attached = null;
+  state = 'menu';
+}
+document.querySelectorAll('[data-play]').forEach(b => b.addEventListener('click', e => { e.stopPropagation(); startFromSite(); }));
+homeBtn.addEventListener('click', e => { e.stopPropagation(); showSite(); });
+
+function update(dt) {
+  if (state === 'intro') {
+    introClock += dt;
+    if (introClock > 5.2) state = 'menu';
+    return;
+  }
+  if (letterbox > 0) letterbox = Math.max(0, letterbox - dt * 1.5);
+  if (flash > 0) flash -= dt;
+  if (introT > 0) introT -= dt;
+  if (state !== 'play') return;
+  t += dt;
+  if (invuln > 0) invuln -= dt;
+  if (shake > 0) shake -= dt;
+  if (msgT > 0) msgT -= dt;
+  if (comboT > 0) { comboT -= dt; if (comboT <= 0) combo = 0; }
+
+  P.vy += GRAVITY * dt;
+  if (attached) {
+    P.vx += 90 * dt;
+    if (P.vx > 560) P.vx = 560;
+    P.x += P.vx * dt;
+    P.y += P.vy * dt;
+    const dx = P.x - attached.x, dy = P.y - attached.y;
+    const d = Math.hypot(dx, dy);
+    if (d > ropeL) {
+      const nx = dx / d, ny = dy / d;
+      P.x = attached.x + nx * ropeL;
+      P.y = attached.y + ny * ropeL;
+      const vr = P.vx * nx + P.vy * ny;
+      P.vx -= vr * nx;
+      P.vy -= vr * ny;
+    }
+  } else {
+    P.x += P.vx * dt;
+    P.y += P.vy * dt;
+    P.vx *= (1 - 0.15 * dt);
+    if (P.vx < 260) P.vx += 120 * dt;
+  }
+  if (P.y < 20) { P.y = 20; if (P.vy < 0) P.vy = 0; }
+
+  const speed = Math.hypot(P.vx, P.vy);
+  if (speed > 420 && rnd() < 0.8) {
+    speedLines.push({ x: W + 20, y: rnd() * H, len: 80 + rnd() * 160, life: 0.35 });
+  }
+
+  if (P.y + R > groundY()) hit('ground');
+  if (state !== 'play') return;
+
+  camX = P.x - W * 0.3;
+  generate(P.x + W * 2.5);
+
+  trail.push({ x: P.x, y: P.y, life: 0.6 });
+  for (const p of trail) p.life -= dt;
+  trail = trail.filter(p => p.life > 0);
+  for (const s of speedLines) { s.life -= dt; s.x -= 1400 * dt; }
+  speedLines = speedLines.filter(s => s.life > 0 && s.x > -400);
+
+  for (const o of orbs) {
+    if (!o.got && Math.hypot(o.x - P.x, o.y - P.y) < 26) {
+      o.got = true; orbCount++;
+      combo++; comboT = 2.2;
+      SFX.orb();
+      if (combo > 1) SFX.combo(combo);
+      say(combo > 1 ? `COMBO x${combo}!` : '+10', combo > 2);
+    }
+  }
+  for (const d of drones) {
+    d.x -= 90 * dt;
+    d.y = d.baseY + Math.sin(t * 2 + d.ph) * d.amp;
+    const dist = Math.hypot(d.x - P.x, d.y - P.y);
+    if (invuln <= 0 && dist < 22 + R * 0.5) hit('drone');
+    if (state !== 'play') return;
+    if (dist > 22 && dist < 46 && !d.near) { d.near = true; SFX.close(); say('CLOSE CALL!', false); }
+    if (dist > 60) d.near = false;
+  }
+
+  const cut = P.x - 700;
+  anchors = anchors.filter(a => a.x > cut);
+  orbs = orbs.filter(o => o.x > cut && !o.got);
+  drones = drones.filter(d => d.x > cut);
+}
+
+/* ---------- Drawing ---------- */
+function drawSky() {
+  const g = ctx.createLinearGradient(0, 0, 0, H);
+  g.addColorStop(0, cssVar('--sky-top'));
+  g.addColorStop(0.55, cssVar('--sky-mid'));
+  g.addColorStop(1, cssVar('--sky-bottom'));
+  ctx.fillStyle = g;
+  ctx.fillRect(0, 0, W, H);
+
+  const sx = W * 0.72, sy = H * 0.42;
+  const bloom = ctx.createRadialGradient(sx, sy, 10, sx, sy, Math.max(W, H) * 0.45);
+  bloom.addColorStop(0, 'rgba(255,240,200,0.95)');
+  bloom.addColorStop(0.15, 'rgba(255,200,120,0.45)');
+  bloom.addColorStop(1, 'rgba(255,120,80,0)');
+  ctx.fillStyle = bloom;
+  ctx.fillRect(0, 0, W, H);
+
+  ctx.fillStyle = 'rgba(255,230,200,0.35)';
+  for (let i = 0; i < 9; i++) {
+    const x = ((hash(i) * W * 2.2 - camX * 0.08) % (W * 2.2) + W * 2.2) % (W * 2.2) - 80;
+    const y = H * (0.08 + hash(i + 40) * 0.3);
+    const w = 160 + hash(i + 7) * 180;
+    ctx.beginPath();
+    ctx.ellipse(x, y, w, 18 + hash(i + 3) * 10, 0, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  ctx.fillStyle = 'rgba(255,255,255,0.7)';
+  for (let i = 0; i < 40; i++) {
+    const x = (hash(i) * W * 1.5 - camX * 0.03) % (W * 1.5);
+    const xx = x < 0 ? x + W * 1.5 : x;
+    ctx.fillRect(xx, hash(i + 99) * H * 0.25, 2, 2);
+  }
+}
+
+function drawBuildings(factor, color, minH, maxH, spacing, seed) {
+  ctx.fillStyle = color;
+  const first = Math.floor((camX * factor) / spacing) - 1;
+  const count = Math.ceil(W / spacing) + 3;
+  for (let i = first; i < first + count; i++) {
+    const h = minH + hash(i * seed) * (maxH - minH);
+    const x = i * spacing - camX * factor;
+    ctx.fillRect(x, groundY() - h, spacing - 8, H);
+  }
+}
+
+function drawWindows(factor, spacing) {
+  const first = Math.floor((camX * factor) / spacing) - 1;
+  const count = Math.ceil(W / spacing) + 3;
+  for (let i = first; i < first + count; i++) {
+    const x = i * spacing - camX * factor;
+    const h = 120 + hash(i * 3.7) * 220;
+    for (let r = 0; r < 6; r++) for (let c = 0; c < 2; c++) {
+      if (hash(i * 11 + r * 7 + c) > 0.55) {
+        ctx.fillStyle = 'rgba(255,209,102,0.7)';
+        ctx.fillRect(x + 12 + c * 18, groundY() - h + 16 + r * 22, 8, 10);
+      }
+    }
+  }
+}
+
+function drawWorld() {
+  drawBuildings(0.2, 'rgba(255,255,255,0.08)', 140, 330, 110, 1.3);
+  drawBuildings(0.45, cssVar('--far'), 160, 380, 140, 2.1);
+  drawBuildings(0.8, cssVar('--near'), 120, 280, 180, 3.3);
+  drawWindows(0.8, 180);
+
+  ctx.fillStyle = cssVar('--ink');
+  ctx.fillRect(0, groundY(), W, H - groundY());
+  ctx.fillStyle = 'rgba(255,209,102,0.55)';
+  ctx.fillRect(0, groundY(), W, 3);
+
+  for (const a of anchors) {
+    const sx = a.x - camX;
+    if (sx < -20 || sx > W + 20) continue;
+    ctx.beginPath();
+    ctx.arc(sx, a.y, 13 + Math.sin(t * 4) * 2, 0, Math.PI * 2);
+    ctx.strokeStyle = 'rgba(255,247,234,0.6)';
+    ctx.lineWidth = 2;
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.arc(sx, a.y, 6, 0, Math.PI * 2);
+    ctx.fillStyle = '#fff7ea';
+    ctx.fill();
+    ctx.strokeStyle = cssVar('--ink');
+    ctx.stroke();
+  }
+
+  for (const o of orbs) {
+    if (o.got) continue;
+    const sx = o.x - camX;
+    if (sx < -20 || sx > W + 20) continue;
+    const pulse = 8 + Math.sin(t * 5 + o.x) * 1.5;
+    ctx.beginPath();
+    ctx.arc(sx, o.y, pulse + 7, 0, Math.PI * 2);
+    ctx.fillStyle = 'rgba(255,209,102,0.25)';
+    ctx.fill();
+    ctx.beginPath();
+    ctx.arc(sx, o.y, pulse, 0, Math.PI * 2);
+    ctx.fillStyle = cssVar('--accent');
+    ctx.fill();
+    ctx.lineWidth = 2;
+    ctx.strokeStyle = cssVar('--ink');
+    ctx.stroke();
+    ctx.fillStyle = 'rgba(255,255,255,0.9)';
+    ctx.fillRect(sx - pulse * 0.4, o.y - pulse * 0.6, 3, 3);
+  }
+
+  for (const d of drones) {
+    const sx = d.x - camX;
+    if (sx < -40 || sx > W + 40) continue;
+    ctx.fillStyle = '#e4e8ff';
+    ctx.beginPath();
+    ctx.ellipse(sx, d.y, 14, 8, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.lineWidth = 2;
+    ctx.strokeStyle = cssVar('--ink');
+    ctx.stroke();
+    ctx.fillStyle = cssVar('--scarf');
+    ctx.beginPath();
+    ctx.arc(sx, d.y + 2, 3, 0, Math.PI * 2);
+    ctx.fill();
+    const spin = (t * 30) % 20;
+    ctx.fillStyle = 'rgba(228,232,255,0.6)';
+    ctx.fillRect(sx - 20 + spin * 0.5, d.y - 12, 40 - spin, 2);
+  }
+}
+
+function drawSpeedLines() {
+  ctx.strokeStyle = 'rgba(255,247,234,0.55)';
+  ctx.lineWidth = 2;
+  for (const s of speedLines) {
+    ctx.globalAlpha = Math.max(0, s.life / 0.35);
+    ctx.beginPath();
+    ctx.moveTo(s.x, s.y);
+    ctx.lineTo(s.x - s.len, s.y);
+    ctx.stroke();
+  }
+  ctx.globalAlpha = 1;
+}
+
+function drawPlayer() {
+  const sx = P.x - camX, sy = P.y;
+  if (invuln > 0 && Math.floor(t * 12) % 2 === 0) return;
+
+  for (const p of trail) {
+    ctx.fillStyle = `rgba(255,209,102,${p.life * 0.35})`;
+    ctx.beginPath();
+    ctx.arc(p.x - camX, p.y, 7 * p.life, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  if (attached) {
+    const ax = attached.x - camX, ay = attached.y;
+    const mx = (sx + ax) / 2 + Math.sin(t * 20) * 2;
+    const my = (sy + ay) / 2 + Math.cos(t * 20) * 2;
+    ctx.lineCap = 'round';
+    ctx.strokeStyle = cssVar('--ink');
+    ctx.lineWidth = 5;
+    ctx.beginPath(); ctx.moveTo(sx, sy); ctx.quadraticCurveTo(mx, my, ax, ay); ctx.stroke();
+    ctx.strokeStyle = '#fff7ea';
+    ctx.lineWidth = 2.5;
+    ctx.beginPath(); ctx.moveTo(sx, sy); ctx.quadraticCurveTo(mx, my, ax, ay); ctx.stroke();
+  }
+
+  const angle = Math.atan2(P.vy, P.vx) * 0.25;
+  ctx.save();
+  ctx.translate(sx, sy);
+  ctx.rotate(angle);
+
+  const wave = Math.sin(t * 14) * 3;
+  ctx.fillStyle = cssVar('--scarf');
+  ctx.strokeStyle = cssVar('--ink');
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.moveTo(-6, -2);
+  ctx.quadraticCurveTo(-22, -6 + wave, -36, 2 + wave);
+  ctx.quadraticCurveTo(-22, 4 + wave, -8, 6);
+  ctx.closePath();
+  ctx.fill();
+  ctx.stroke();
+
+  ctx.fillStyle = cssVar('--hero-suit');
+  ctx.beginPath();
+  ctx.roundRect(-9, -4, 18, 22, 6);
+  ctx.fill();
+  ctx.stroke();
+  ctx.fillStyle = 'rgba(18,10,28,0.35)';
+  ctx.fillRect(2, -4, 7, 22);
+  ctx.fillStyle = cssVar('--hero-trim');
+  ctx.fillRect(-9, 6, 18, 3);
+  ctx.fillRect(-1, -4, 2, 22);
+
+  ctx.fillStyle = '#ffe6cf';
+  ctx.beginPath();
+  ctx.arc(0, -10, 9, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.stroke();
+  ctx.fillStyle = '#2b1d3a';
+  ctx.beginPath();
+  ctx.moveTo(-9, -12); ctx.lineTo(-4, -22); ctx.lineTo(0, -14); ctx.lineTo(4, -21); ctx.lineTo(9, -12);
+  ctx.closePath();
+  ctx.fill();
+  ctx.stroke();
+  ctx.fillStyle = cssVar('--accent');
+  ctx.beginPath();
+  ctx.roundRect(-6, -12, 12, 6, 3);
+  ctx.fill();
+  ctx.fillStyle = cssVar('--ink');
+  ctx.fillRect(-4, -11, 3, 2);
+  ctx.fillRect(2, -11, 2, 2);
+  ctx.restore();
+}
+
+/* Original studio emblem: a gold crescent with three stars (not a copy of anyone's logo) */
+function drawEmblem(cx, cy, size, progress) {
+  const p = Math.max(0, Math.min(1, progress));
+  ctx.save();
+  ctx.translate(cx, cy);
+  ctx.globalAlpha = p;
+  ctx.beginPath();
+  ctx.arc(0, 0, size, Math.PI * 0.2, Math.PI * 1.8);
+  ctx.arc(size * 0.38, -size * 0.12, size * 0.82, Math.PI * 1.75, Math.PI * 0.25, true);
+  ctx.closePath();
+  ctx.fillStyle = cssVar('--accent');
+  ctx.fill();
+  ctx.lineWidth = 3;
+  ctx.strokeStyle = cssVar('--ink');
+  ctx.stroke();
+  for (let i = 0; i < 3; i++) {
+    const a = -0.6 + i * 0.5, r = size * 1.25;
+    const x = Math.cos(a) * r, y = Math.sin(a) * r * 0.5 - size * 0.9;
+    ctx.beginPath();
+    for (let k = 0; k < 10; k++) {
+      const rr = k % 2 ? size * 0.12 : size * 0.3;
+      const aa = k * Math.PI / 5 - Math.PI / 2;
+      ctx.lineTo(x + Math.cos(aa) * rr, y + Math.sin(aa) * rr);
+    }
+    ctx.closePath();
+    ctx.fillStyle = '#fff7ea';
+    ctx.fill();
+  }
+  ctx.restore();
+}
+
+function drawIntro() {
+  ctx.fillStyle = '#05030a';
+  ctx.fillRect(0, 0, W, H);
+  const c = introClock;
+  const emblemP = Math.min(1, c / 1.4);
+  const fade = c > 4.4 ? Math.max(0, 1 - (c - 4.4) / 0.8) : 1;
+  ctx.save();
+  ctx.globalAlpha = fade;
+  drawEmblem(W / 2, H * 0.42, Math.min(W, H) * 0.09, emblemP * (c > 0.2 ? 1 : 0));
+  ctx.restore();
+  ui_intro(c, fade);
+}
+
+let lastIntroText = '';
+function ui_intro(c, fade) {
+  const ui = document.getElementById('ui');
+  let html = '';
+  if (c > 1.6 && c < 4.6) {
+    html += `<div class="title-card" style="position:absolute;top:58%;left:0;right:0;text-align:center;font-size:clamp(18px,3vw,28px);color:#fff7ea;opacity:${fade}">HOLLOW LANTERN STUDIO <span style="opacity:.7;font-size:.7em">presents</span></div>`;
+  }
+  if (c > 2.8 && c < 5) {
+    html += `<div class="title-card" style="position:absolute;top:70%;left:0;right:0;text-align:center;font-size:clamp(14px,2.4vw,20px);color:var(--accent);opacity:${fade}">EPISODE 01 &mdash; SKYLINE SWING</div>`;
+  }
+  html += `<div style="position:absolute;bottom:20px;left:0;right:0;text-align:center;font-size:12px;opacity:.5">Tap or press Space to skip</div>`;
+  if (html !== lastIntroText) { ui.innerHTML = html; lastIntroText = html; }
+}
+
+function drawCinematic() {
+  if (letterbox > 0) {
+    const bar = H * 0.12 * letterbox;
+    ctx.fillStyle = '#000';
+    ctx.fillRect(0, 0, W, bar);
+    ctx.fillRect(0, H - bar, W, bar);
+  }
+  if (flash > 0) {
+    ctx.fillStyle = `rgba(255,93,115,${flash * 0.5})`;
+    ctx.fillRect(0, 0, W, H);
+  }
+}
+
+function drawHUD() {
+  const ui = document.getElementById('ui');
+  if (siteVisible()) { ui.innerHTML = ''; return; }
+  if (state === 'intro') return;
+  lastIntroText = '';
+  if (state === 'play') {
+    const comboHTML = combo > 1
+      ? `<div class="title-card" style="position:absolute;top:22%;right:16px;font-size:clamp(28px,5vw,44px);color:var(--accent);transform:rotate(-4deg)">${combo}x COMBO</div>` : '';
+    ui.innerHTML = `
+      <div style="position:absolute;top:calc(env(safe-area-inset-top,0px) + 14px);left:16px;font-weight:700;font-size:20px">
+        ${score()} <span style="opacity:.7;font-weight:500;font-size:13px">pts</span>
+      </div>
+      <div style="position:absolute;top:calc(env(safe-area-inset-top,0px) + 14px);right:16px;text-align:right;font-size:13px;opacity:.9">
+        Lives ${'♥'.repeat(Math.max(0, lives))}${'♡'.repeat(Math.max(0, 3 - lives))}<br>Best ${Math.max(best, score())}
+      </div>
+      ${comboHTML}
+      ${msgT > 0 ? `<div class="title-card" style="position:absolute;top:34%;left:50%;transform:translateX(-50%) rotate(-2deg);font-size:clamp(26px,5vw,46px);color:#fff7ea;white-space:nowrap">${msg}</div>` : ''}`;
+  } else if (state === 'menu') {
+    ui.innerHTML = `
+      <div style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px;background:linear-gradient(rgba(18,10,28,.25),rgba(18,10,28,.7))">
+        <div class="title-card" style="font-size:clamp(44px,10vw,96px);color:var(--accent);line-height:1">SKYLINE<br>SWING</div>
+        <div style="margin-top:18px;max-width:440px;opacity:.9;line-height:1.5">
+          Kai hooks onto glowing anchors above the city. Hold to swing, release to fly.
+          Collect golden orbs, chain combos, and slip past the patrol drones.
+        </div>
+        <div class="title-card" style="margin-top:30px;padding:12px 26px;border-radius:6px;background:var(--accent);color:var(--ink);font-size:20px;text-shadow:none">
+          TAP OR PRESS SPACE
+        </div>
+        <div style="margin-top:14px;font-size:13px;opacity:.7">Best ${best} &middot; Sound on</div>
+      </div>`;
+  } else if (state === 'over') {
+    ui.innerHTML = `
+      <div style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px;background:rgba(18,10,28,0.65)">
+        <div class="title-card" style="font-size:clamp(40px,8vw,72px);color:#ff5d73">GROUNDED</div>
+        <div style="margin-top:12px;font-size:22px">Score ${score()}</div>
+        <div style="margin-top:6px;opacity:.75">Best ${best}</div>
+        <div class="title-card" style="margin-top:28px;padding:12px 26px;border-radius:6px;background:var(--accent);color:var(--ink);font-size:20px;text-shadow:none">
+          TAP OR PRESS SPACE TO SWING AGAIN
+        </div>
+      </div>`;
+  } else {
+    ui.innerHTML = '';
+  }
+}
+
+let last = performance.now();
+let uiTick = 0;
+function frame(now) {
+  const dt = Math.min(0.033, (now - last) / 1000);
+  last = now;
+  update(dt);
+
+  if (state === 'intro') {
+    drawIntro();
+  } else {
+    ctx.save();
+    if (shake > 0) ctx.translate((Math.random() - 0.5) * 12, (Math.random() - 0.5) * 12);
+    drawSky();
+    if (state !== 'menu') drawWorld();
+    if (state === 'play' || state === 'over') {
+      drawSpeedLines();
+      drawPlayer();
+    }
+    ctx.restore();
+    drawCinematic();
+  }
+
+  uiTick += dt;
+  if (uiTick > 0.1 || state !== 'play') { uiTick = 0; if (state !== 'intro') drawHUD(); }
+  requestAnimationFrame(frame);
+}
+
+function boot() {
+  requestAnimationFrame(t0 => { last = t0; requestAnimationFrame(frame); });
+}
+reset();
+if (window.claude && window.claude.hot && window.claude.hot.ready) {
+  window.claude.hot.ready(() => boot());
+} else {
+  boot();
+}
+</script>
